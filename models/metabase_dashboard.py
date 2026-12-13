@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-import base64
-import hashlib
-import hmac
-import json
-import time
-from odoo import api, fields, models, _
+import logging
+
+import requests
+
+from odoo import fields, models, _
 from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
 
 
 class MetabaseDashboard(models.Model):
@@ -46,40 +47,51 @@ class MetabaseDashboard(models.Model):
         help="Grupos de Odoo cuyos miembros podrán ver este tablero."
     )
 
-    @api.model
-    def _generate_jwt_token(self, dashboard_id, secret_key, exp_minutes=15):
-        """Genera un token JWT HMAC-SHA256 usando solo la librería estándar de Python."""
-        header = {"alg": "HS256", "typ": "JWT"}
-        exp = round(time.time()) + (exp_minutes * 60)
-        payload = {
-            "resource": {"dashboard": dashboard_id},
-            "params": {},
-            "exp": exp
-        }
+    def _request_embed_url(self):
+        """Pide al firmador de MBA la URL firmada de este tablero."""
+        self.ensure_one()
+        IrConfig = self.env['ir.config_parameter'].sudo()
+        signer_url = (IrConfig.get_param('mba_metabase_bi.signer_url') or '').strip().rstrip('/')
+        client_key = (IrConfig.get_param('mba_metabase_bi.client_key') or '').strip()
+        if not signer_url or not client_key:
+            raise UserError(_("Falta la dirección del firmador o la llave del cliente en Ajustes > Metabase BI."))
+        if not signer_url.startswith('https://'):
+            raise UserError(_("La dirección del firmador debe empezar por https://"))
 
-        def b64_url(data_bytes):
-            return base64.urlsafe_b64encode(data_bytes).decode("utf-8").rstrip("=")
+        dashboard_id = self.metabase_dashboard_id
+        try:
+            response = requests.post(
+                f"{signer_url}/v1/embed-url",
+                json={"dashboard_id": dashboard_id},
+                headers={"Authorization": f"Bearer {client_key}"},
+                timeout=10,
+                allow_redirects=False,
+            )
+        except requests.RequestException:
+            _logger.warning("No hay respuesta del firmador", exc_info=True)
+            raise UserError(_("No se pudo conectar con el firmador de Metabase."))
 
-        seg1 = b64_url(json.dumps(header, separators=(",", ":")).encode("utf-8"))
-        seg2 = b64_url(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
-        msg = f"{seg1}.{seg2}".encode("utf-8")
-        signature = hmac.new(secret_key.encode("utf-8"), msg, hashlib.sha256).digest()
-        seg3 = b64_url(signature)
+        if response.status_code != 200:
+            _logger.warning("El firmador respondió %s para el dashboard %s", response.status_code, dashboard_id)
+            if response.status_code == 401:
+                raise UserError(_("La llave del cliente no es válida."))
+            if response.status_code == 403:
+                raise UserError(_("Este tablero no está disponible para su empresa."))
+            raise UserError(_("El firmador de Metabase devolvió un error."))
 
-        return f"{seg1}.{seg2}.{seg3}"
+        try:
+            url = response.json()['url']
+        except (ValueError, KeyError, TypeError):
+            url = None
+        if not isinstance(url, str) or not url.startswith('https://'):
+            raise UserError(_("El firmador de Metabase devolvió una respuesta no válida."))
+        return url
 
     def get_dashboard_embed_info(self):
         """Método RPC invocado por el cliente web Owl para obtener la URL firmada lista."""
         self.ensure_one()
-        IrConfig = self.env['ir.config_parameter'].sudo()
-        metabase_url = IrConfig.get_param('mba_metabase_bi.metabase_url', 'http://localhost:3000').rstrip('/')
-        secret_key = IrConfig.get_param('mba_metabase_bi.metabase_secret_key', '').strip()
+        signed_url = self._request_embed_url()
 
-        if not secret_key:
-            raise UserError(_("No se ha configurado la clave secreta de Embedding en Ajustes > Metabase BI."))
-
-        token = self._generate_jwt_token(self.metabase_dashboard_id, secret_key)
-        
         url_hash_parts = []
         if not self.bordered:
             url_hash_parts.append("bordered=false")
@@ -89,7 +101,7 @@ class MetabaseDashboard(models.Model):
             url_hash_parts.append("theme=night")
 
         hash_str = ("#" + "&".join(url_hash_parts)) if url_hash_parts else ""
-        embed_url = f"{metabase_url}/embed/dashboard/{token}{hash_str}"
+        embed_url = f"{signed_url}{hash_str}"
 
         # Obtener lista de todos los tableros activos para el selector superior
         all_dashboards = self.search([('active', '=', True)]).read(['id', 'name', 'metabase_dashboard_id'])

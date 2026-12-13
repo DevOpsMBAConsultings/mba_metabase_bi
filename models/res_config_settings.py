@@ -5,14 +5,13 @@ from odoo import api, fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    metabase_url = fields.Char(
-        string="URL de Metabase",
-        config_parameter="mba_metabase_bi.metabase_url",
-        default="http://localhost:3000",
-        help="URL base del servidor de Metabase accesible por el navegador de los usuarios.",
+    metabase_signer_url = fields.Char(
+        string="Dirección del firmador",
+        config_parameter="mba_metabase_bi.signer_url",
+        help="URL HTTPS del firmador de MBA Consultings. La usa el servidor de Odoo.",
     )
-    metabase_secret_key = fields.Char(
-        string="Embedding Secret Key",
-        config_parameter="mba_metabase_bi.metabase_secret_key",
-        help="Clave secreta generada en Ajustes > Embedding de Metabase para firmar tokens JWT.",
+    metabase_client_key = fields.Char(
+        string="Llave del cliente",
+        config_parameter="mba_metabase_bi.client_key",
+        help="Llave entregada por MBA Consultings para esta empresa.",
     )

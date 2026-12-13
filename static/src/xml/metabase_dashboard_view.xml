@@ -48,7 +48,13 @@
                         allowfullscreen="true">
                 </iframe>
 
-                <div t-if="!state.loading &amp;&amp; !state.embedUrl" class="position-absolute top-50 start-50 translate-middle text-center p-4">
+                <div t-if="!state.loading &amp;&amp; state.errorMessage" class="position-absolute top-50 start-50 translate-middle text-center p-4">
+                    <div class="alert alert-danger mb-0" role="alert">
+                        <t t-esc="state.errorMessage"/>
+                    </div>
+                </div>
+
+                <div t-if="!state.loading &amp;&amp; !state.embedUrl &amp;&amp; !state.errorMessage" class="position-absolute top-50 start-50 translate-middle text-center p-4">
                     <div class="mb-3">
                         <i class="fa fa-line-chart text-primary opacity-50" style="font-size: 4rem;"/>
                     </div>
