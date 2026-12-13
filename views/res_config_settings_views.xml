@@ -10,11 +10,11 @@
             <xpath expr="//form" position="inside">
                 <app data-string="Metabase BI" string="Metabase BI" name="mba_metabase_bi">
                     <block title="Conexión con Servidor Metabase" name="metabase_connection_setting">
-                        <setting id="metabase_url_setting" string="Servidor Metabase" help="URL base del servidor Metabase (ej. http://localhost:3000 o https://bi.empresa.com)">
-                            <field name="metabase_url" placeholder="http://localhost:3000"/>
+                        <setting id="metabase_signer_url_setting" string="Firmador" help="Dirección HTTPS del firmador de MBA Consultings">
+                            <field name="metabase_signer_url" placeholder="https://..."/>
                         </setting>
-                        <setting id="metabase_secret_key_setting" string="Clave Secreta de Embedding (JWT)" help="Clave generada en Metabase: Ajustes > Configuración > Embedding">
-                            <field name="metabase_secret_key" password="True" placeholder="Clave secreta hexadecimal..."/>
+                        <setting id="metabase_client_key_setting" string="Llave del cliente" help="Llave entregada por MBA Consultings">
+                            <field name="metabase_client_key" password="True"/>
                         </setting>
                     </block>
                 </app>

@@ -13,6 +13,7 @@ export class MetabaseDashboardView extends Component {
         this.state = useState({
             loading: true,
             embedUrl: "",
+            errorMessage: "",
             dashboardName: "",
             currentDashboardId: this.props.action?.params?.dashboard_id || false,
             dashboardsList: [],
@@ -25,6 +26,7 @@ export class MetabaseDashboardView extends Component {
 
     async loadDashboardData(dashboardId) {
         this.state.loading = true;
+        this.state.errorMessage = "";
         try {
             let targetId = dashboardId;
             if (!targetId) {
@@ -46,6 +48,7 @@ export class MetabaseDashboardView extends Component {
                 return;
             }
 
+            this.state.currentDashboardId = targetId;
             const data = await this.orm.call(
                 "metabase.dashboard",
                 "get_dashboard_embed_info",
@@ -59,10 +62,10 @@ export class MetabaseDashboardView extends Component {
             this.state.loading = false;
         } catch (error) {
             this.state.loading = false;
-            this.notification.add(
-                error.message || "Error al conectar con Metabase. Verifica los Ajustes.",
-                { type: "danger" }
-            );
+            this.state.embedUrl = "";
+            this.state.errorMessage =
+                error.data?.message || error.message || "Error al conectar con Metabase.";
+            this.notification.add(this.state.errorMessage, { type: "danger" });
         }
     }
 
