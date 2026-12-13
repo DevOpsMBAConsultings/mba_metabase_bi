@@ -50,7 +50,7 @@
 
                 <div t-if="!this.state.loading &amp;&amp; this.state.errorMessage" class="position-absolute top-50 start-50 translate-middle text-center p-4">
                     <div class="alert alert-danger mb-0" role="alert">
-                        <t t-esc="this.state.errorMessage"/>
+                        <t t-out="this.state.errorMessage"/>
                     </div>
                 </div>
 

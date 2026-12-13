@@ -14,8 +14,8 @@ class TestMbaMetabaseBi(TransactionCase):
     def setUp(self):
         super().setUp()
         params = self.env['ir.config_parameter'].sudo()
-        params.set_param('mba_metabase_bi.signer_url', 'https://signer.example.com/')
-        params.set_param('mba_metabase_bi.client_key', 'test-key')
+        params.set_str('mba_metabase_bi.signer_url', 'https://signer.example.com/')
+        params.set_str('mba_metabase_bi.client_key', 'test-key')
         self.dashboard = self.env['metabase.dashboard'].create(
             {'name': 'Prueba', 'metabase_dashboard_id': 4})
 
@@ -35,7 +35,7 @@ class TestMbaMetabaseBi(TransactionCase):
                     self.dashboard.get_dashboard_embed_info()
 
     def test_https_required(self):
-        self.env['ir.config_parameter'].sudo().set_param('mba_metabase_bi.signer_url', 'http://x')
+        self.env['ir.config_parameter'].sudo().set_str('mba_metabase_bi.signer_url', 'http://x')
         with patch(POST) as post, self.assertRaises(UserError):
             self.dashboard.get_dashboard_embed_info()
         post.assert_not_called()

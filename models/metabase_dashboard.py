@@ -34,8 +34,8 @@ class MetabaseDashboard(models.Model):
         """Pide al firmador de MBA la URL firmada de este tablero."""
         self.ensure_one()
         IrConfig = self.env['ir.config_parameter'].sudo()
-        signer_url = (IrConfig.get_param('mba_metabase_bi.signer_url') or '').strip().rstrip('/')
-        client_key = (IrConfig.get_param('mba_metabase_bi.client_key') or '').strip()
+        signer_url = (IrConfig.get_str('mba_metabase_bi.signer_url') or '').strip().rstrip('/')
+        client_key = (IrConfig.get_str('mba_metabase_bi.client_key') or '').strip()
         if not signer_url or not client_key:
             raise UserError(_("Falta la dirección del firmador o la llave del cliente en Ajustes > Metabase BI."))
         if not signer_url.startswith('https://'):
