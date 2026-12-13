@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'MBA - Centro de Inteligencia de Negocios Metabase BI (MBA Consultings)',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'summary': 'Visualización ejecutiva de Dashboards Metabase interactivos mediante Signed JWT en Odoo | MBA Consultings',
     'category': 'Productivity/Analytics',
     'author': 'MBA Consultings, Brooks Gonzalez',
