@@ -82,7 +82,7 @@
     <menuitem id="menu_metabase_bi_root"
               name="Metabase BI"
               sequence="15"
-              web_icon="mba_metabase_bi,static/description/icon.png"/>
+              web_icon="mba_metabase_bi,static/description/icon.svg"/>
 
     <menuitem id="menu_metabase_dashboard_view"
               name="Tableros"
