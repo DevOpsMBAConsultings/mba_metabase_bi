@@ -29,6 +29,11 @@ class MetabaseDashboard(models.Model):
     ], string="Tema Visual", default='transparent')
     bordered = fields.Boolean(string="Mostrar Bordes", default=False)
     titled = fields.Boolean(string="Mostrar Título de Metabase", default=False)
+    lock_company_id = fields.Boolean(
+        string="Filtrar por Compañía Activa",
+        default=False,
+        help="Envía el ID de la compañía actual de Odoo como parámetro 'company_id' bloqueado al firmador."
+    )
 
     user_ids = fields.Many2many(
         'res.users',
@@ -59,10 +64,13 @@ class MetabaseDashboard(models.Model):
             raise UserError(_("La dirección del firmador debe empezar por https://"))
 
         dashboard_id = self.metabase_dashboard_id
+        payload = {"dashboard_id": dashboard_id}
+        if self.lock_company_id:
+            payload["params"] = {"company_id": self.env.company.id}
         try:
             response = requests.post(
                 f"{signer_url}/v1/embed-url",
-                json={"dashboard_id": dashboard_id},
+                json=payload,
                 headers={"Authorization": f"Bearer {client_key}"},
                 timeout=10,
                 allow_redirects=False,
